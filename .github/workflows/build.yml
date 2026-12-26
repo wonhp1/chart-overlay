@@ -14,7 +14,7 @@ jobs:
         run: powershell -ExecutionPolicy Bypass -File windows\build.ps1
       # 만든 실행 파일이 실제로 켜지고 조작 창을 그리는지 본다
       - name: 켜 보기
-        shell: powershell
+        shell: pwsh
         run: |
           $exe = 'build\windows\ChartOverlay\ChartOverlay.exe'
           New-Item shots -ItemType Directory | Out-Null
@@ -33,6 +33,7 @@ jobs:
           taskkill /T /F /PID $p.Id
           exit 0
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: windows
           path: |
