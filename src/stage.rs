@@ -220,10 +220,11 @@ impl Stage {
         }
         // 이름표는 선 위에 모아 그리고, 겹치면 비켜 놓는다. 매수·매도와 목표가 표가 자리를 먼저 잡는다.
         let mut taken = vec![];
-        self.holding(c, w, h, &mut taken);
         let notes = [Side::Buy, Side::Sell].map(|s| if small { String::new() } else { self.note(s) });
         let tags = tags(live().filter(|(s, p)| *p > 0.2 && !wait(&s.op)).map(|(s, p)| (&s.op, ((p - 0.2) / 0.5).min(1.0) * fade(s))), (self.shelf() * w - 6.0, h), &notes);
-        for t in &tags { t.link(c) } for t in &tags { t.draw(c); taken.push(t.r) }
+        // 진행 중인 신호의 표는 매수·매도 표에 덮이지 않게 그 자리를 피해 놓는다
+        taken.extend(tags.iter().map(|t| t.r)); self.holding(c, w, h, &mut taken);
+        for t in &tags { t.link(c) } for t in &tags { t.draw(c) }
         for rank in [true, false] {
             if !rank {     // 진한 쪽 손절가까지 자리를 잡은 다음에 회색 쪽을 놓는다
                 let mut v: Vec<_> = live().filter(|(s, p)| *p > 0.3 && wait(&s.op)).map(|(s, _)| (&s.op, fade(s))).collect(); v.sort_by_key(|o| !is_entry(o.0));
@@ -455,7 +456,7 @@ fn tags<'a>(ops: impl Iterator<Item = (&'a Op, f64)>, size: (f64, f64), notes: &
     for (goal, entry, up) in [(0, 1, true), (3, 2, false)] {
         let (Some(g), Some(e)) = (at(&v, goal), at(&v, entry)) else { continue }; let (er, gr, line) = (v[e].1.r, v[g].1.r, v[g].1.line);
         let y = if up { gr.y.min(er.y - GAP - gr.h) } else { gr.y.max(er.y + er.h + GAP) };
-        if y >= 4.0 && y + gr.h <= size.1 - 4.0 { v[g].1.r.y = y } else { let t = &mut v[g].1; t.side = true; t.r.x = (er.x - gr.w - 6.0).max(4.0); t.r.y = (if up { line + 5.0 } else { line - gr.h - 5.0 }).clamp(4.0, size.1 - 4.0 - gr.h) }
+        if y >= 4.0 && y + gr.h <= size.1 - 4.0 { v[g].1.r.y = y } else { let t = &mut v[g].1; t.side = true; t.r.x = (er.x - gr.w - 6.0).max(4.0); t.r.y = (if up { line + 5.0 } else { line - gr.h - 5.0 }).clamp(4.0, (size.1 - 4.0 - gr.h).max(4.0)) }
     }
     // 화면 밖으로 나가면 안쪽으로 밀고, 서로 겹치면 순서대로 민다
     let mut top = 4.0; for (_, t) in v.iter_mut().filter(|t| !t.1.side) { t.r.y = t.r.y.max(top); top = t.r.y + t.r.h + GAP }
@@ -510,6 +511,13 @@ mod tests {
         lay(&["U 248 45,170 900,250 950,246 \"a", "D 252 44,500 900,250 950,254 \"a", "H 246 46,100 44,950 \"a", "L 254 44,150 44,950 \"a"], 600.0);
         lay(&["U 8 45,170 900,12 950,0 \"a", "D 20 44,500 900,12 950,30 \"a", "H 0 46,100 44,950 \"a", "L 30 44,150 44,950 \"a"], 600.0);
         lay(&["U 580 45,170 900,585 950,570 \"a", "D 592 44,500 900,585 950,600 \"a", "H 570 46,100 44,950 \"a", "L 600 44,150 44,950 \"a"], 600.0);
+    }
+    /// 창이 최소화되거나 아주 작아지는 순간에도 꺼지지 않아야 한다
+    #[test] fn tiny_window_never_panics() {
+        let mut s = Stage::new(); s.begin(1.0);
+        for l in ["C up 100,50 950,550 \"a", "U 200 45,170 900,250 950,100 \"a", "D 300 44,500 900,250 950,400 \"a", "H 100 46,100 44,950 \"a", "L 400 44,150 44,950 \"a", "E 250 45,000 \"a", "F 200 45,000 \"a"] { s.add(Op::parse(l, 1000.0, 600.0).unwrap(), 1.1) }
+        s.end(2.0, true); s.flash("알림".into(), Some(Side::Buy), 60.0);
+        for (w, h) in [(1usize, 1usize), (292, 39), (160, 28), (39, 292), (400, 60)] { let mut c = crate::platform::draw::Canvas::new(w, h, 1); c.paint(|g| s.draw(g, w as f64 / 0.6, h as f64 / 0.6, 60.5)) }
     }
     #[test] fn entries_are_drawn_last() {
         let mut s = Stage::new(); s.begin(10.0);

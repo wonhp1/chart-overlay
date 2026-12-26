@@ -187,6 +187,9 @@ pub fn draw(c: Ctx, round: bool) {
 /// 이보다 적으면 우연과 가릴 수 없어 비율을 쓰지 않는다. 묶음별로는 조금 낮춘다.
 const ENOUGH: u32 = 30; const SOME: u32 = 15;
 
+/// 적중률 아래의 안내. 창 너비(W - 2 * PAD)를 넘지 않아야 한다. 윈도우 글꼴이 맥보다 넓다.
+const FOOT: [&str; 3] = ["목표가가 먼저면 맞음, 손절가가 먼저면 틀림입니다.", "매도는 하락 쪽 신호이고, 수수료와 체결 차이는 뺐습니다.", "실제 수익이 아니며 앞으로의 결과를 보장하지 않습니다."];
+
 fn records(g: &mut Pen, t: &Tally, tab: u8) {
     g.rule(216.0 + UP);
     let few = t.n() < ENOUGH; let big = if t.n() == 0 { "–".into() } else if few { format!("{}건 중 {}건", t.n(), t.win) } else { format!("{:.0}%", t.rate().unwrap() * 100.0) };
@@ -219,6 +222,12 @@ fn records(g: &mut Pen, t: &Tally, tab: u8) {
         if v.len() > ROWS { g.text(&format!("외 {}개", v.len() - ROWS), PAD, y - 4.0, Face::Note, SOFT) }
     }
     if y == 358.0 + UP { let s = "아직 기록이 없습니다"; g.text(s, (W - text_size(s, Face::Label).0) / 2.0, 428.0 + UP, Face::Label, SOFT) }
-    for (i, t) in ["목표가에 먼저 닿으면 맞음, 손절가에 먼저 닿으면 틀림입니다.", "매도는 하락에 거는 신호로 셉니다. 수수료와 체결 차이는 뺐습니다.", "실제 수익이 아니며 앞으로의 결과를 보장하지 않습니다."].iter().enumerate() { g.text(t, PAD, 544.0 + UP + 15.0 * i as f64, Face::Note, SOFT) }
+    for (i, t) in FOOT.iter().enumerate() { g.text(t, PAD, 544.0 + UP + 15.0 * i as f64, Face::Note, SOFT) }
     let w = (W - 2.0 * PAD - 8.0) / 2.0; g.small(R { x: PAD, y: 606.0 + UP, w, h: 28.0 }, "신호 순간 차트 보기", Act::Folder, false); g.small(R { x: PAD + w + 8.0, y: 606.0 + UP, w, h: 28.0 }, "기록 지우기", Act::Erase, false);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test] fn notes_fit_the_window() { for t in FOOT { let w = text_size(t, Face::Note).0; assert!(w <= W - 2.0 * PAD, "{t}: {w:.0}") } }
 }

@@ -46,12 +46,14 @@ pub fn step() -> Option<(f64, f64)> {
 
 /// 그림자를 뺀 실제 창 테두리. 캡처되는 범위와 같다.
 pub fn bounds(h: HWND) -> Option<RECT> { let mut r = RECT::default(); unsafe { DwmGetWindowAttribute(h, DWMWA_EXTENDED_FRAME_BOUNDS, (&raw mut r).cast(), size_of::<RECT>() as u32).ok()? } Some(r) }
+/// 최소화하거나 되돌리는 동안에는 창이 잠깐 화면 밖 아주 먼 곳(-32000)에 작은 크기로 있다. 그 자리와 크기는 믿지 않는다.
+fn parked(r: &RECT) -> bool { r.right <= -30000 || r.bottom <= -30000 }
 pub fn cloaked(h: HWND) -> bool { let mut c = 0u32; unsafe { DwmGetWindowAttribute(h, DWMWA_CLOAKED, (&raw mut c).cast(), 4).is_ok() && c != 0 } }
 
 fn follow() -> Option<(f64, f64)> {
     let (t, me) = (TARGET.get(), win());
     unsafe {
-        let Some(r) = bounds(t).filter(|r| !HIDDEN.get() && IsWindowVisible(t).as_bool() && !IsIconic(t).as_bool() && !cloaked(t) && r.right > r.left && r.bottom > r.top) else { show(false); return None };
+        let Some(r) = bounds(t).filter(|r| !parked(r) && !HIDDEN.get() && IsWindowVisible(t).as_bool() && !IsIconic(t).as_bool() && !cloaked(t) && r.right > r.left && r.bottom > r.top) else { show(false); return None };
         let old = RECT_.get(); let (w, h) = (r.right - r.left, r.bottom - r.top);
         // 다른 창이 차트를 가리면 그림도 같이 가려지도록 대상 창 바로 위에 끼운다
         let above = GetWindow(t, GW_HWNDPREV).ok();

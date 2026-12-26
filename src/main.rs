@@ -123,7 +123,8 @@ fn replay(f: &Arc<Frame>, text: &str) -> Canvas {
 fn panels(dir: &str) {
     use panel::Setup::*; use score::*;
     let shoot = |n: &str| { let (w, h) = panel::size(); let mut c = Canvas::new(w as usize, h as usize, 2); c.paint(|g| panel::draw(g, true)); save(&c, &format!("{dir}/panel-{n}.png")) };
-    // 다른 AI 의 모습. 개발용 실행 파일의 설정만 바뀐다
+    // 다른 AI 의 모습. 그리는 동안만 설정이 바뀐다
+    let was = core::ai();      // 끝나면 쓰던 AI 로 되돌린다
     for a in ai::ALL { platform::settings::set("ai", a.key()); for (n, s) in [("installing", Installing), ("nocli", NoCli), ("nologin", NoLogin), ("signing", SigningIn), ("ready", Ready)] { panel::with(|p| { p.setup = s; p.plan = None }); shoot(&format!("{}-{n}", a.key())) } }
     platform::settings::set("ai", "claude");
     for (n, s) in [("checking", Checking), ("installing", Installing), ("nocli", NoCli), ("nologin", NoLogin), ("signing", SigningIn), ("nokey", NoKey), ("ready", Ready)] { panel::with(|p| { p.setup = s; p.plan = Some("Max") }); shoot(n) }
@@ -138,6 +139,7 @@ fn panels(dir: &str) {
         if i % 7 > 0 { core::book(|b| b.save(&Note { what: What::Done(if i % 3 == 0 { End::Loss } else { End::Win }), sig: Signal { skip: true, part: 0, name: String::new(), side: Side::Buy, entry: 100.0, goal: 104.0, stop: 90.0, text: Default::default() }, secs: 60.0, shot: None }, "2026-12-01 09:00:00", "보기")); }
     }
     for t in 0..3 { panel::with(|p| p.tab = t); shoot(&format!("records-{t}")) }
+    platform::settings::set("ai", was.key());
 }
 
 fn stages(path: &str) {
