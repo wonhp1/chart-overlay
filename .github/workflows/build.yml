@@ -1,0 +1,50 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 시험
+        run: cargo test --release
+      - name: 빌드
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File windows\build.ps1
+      # 만든 실행 파일이 실제로 켜지고 조작 창을 그리는지 본다
+      - name: 켜 보기
+        shell: powershell
+        run: |
+          $exe = 'build\windows\ChartOverlay\ChartOverlay.exe'
+          New-Item shots -ItemType Directory | Out-Null
+          $p = Start-Process $exe -ArgumentList '--panel', 'shots' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "조작 창을 그리지 못했습니다: $($p.ExitCode)" }
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 6
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $m = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size)
+          $m.Save("$PWD\shots\screen.png")
+          $crash = "$env:APPDATA\ChartOverlay\crash.txt"
+          if (Test-Path $crash) { Get-Content $crash; throw '앱이 꺼졌습니다' }
+          if ($p.HasExited) { throw "앱이 바로 끝났습니다: $($p.ExitCode)" }
+          taskkill /T /F /PID $p.Id
+          exit 0
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: |
+            build/ChartOverlay-windows.zip
+            shots
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cargo test --release
+      - run: ./mac/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac
+          path: build/ChartOverlay-mac.zip

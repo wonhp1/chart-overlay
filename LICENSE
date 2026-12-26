@@ -1,0 +1,74 @@
+Chart Overlay (차트 오버레이)
+Copyright (c) 2026 wonhp1
+https://github.com/wonhp1/chart-overlay
+
+This software is licensed under the MIT License (Part 3), subject to the
+Commons Clause License Condition v1.0 (Part 1) and to the additional condition
+set by the Licensor (Part 2). If the parts conflict, Parts 1 and 2 prevail.
+The source is available free of charge, but this is not an "open source"
+license as defined by the Open Source Initiative.
+
+
+==============================================================================
+Part 1. "Commons Clause" License Condition v1.0
+==============================================================================
+
+The Software is provided to you by the Licensor under the License, as defined below, subject to the following condition.
+
+Without limiting other conditions in the License, the grant of rights under the License will not include, and the License does not grant to you, the right to Sell the Software.
+
+For purposes of the foregoing, "Sell" means practicing any or all of the rights granted to you under the License to provide to third parties, for a fee or other consideration (including without limitation fees for hosting or consulting/ support services related to the Software), a product or service whose value derives, entirely or substantially, from the functionality of the Software. Any license notice or attribution required by the License must also include this Commons Clause License Condition notice.
+
+Software: Chart Overlay (차트 오버레이)
+License: MIT License
+Licensor: wonhp1
+
+
+==============================================================================
+Part 2. Additional condition set by the Licensor
+(This part is not from the MIT License or the Commons Clause.)
+==============================================================================
+
+If you distribute the Software, or a modified version of it, to anyone else:
+
+1. Keep the name "Chart Overlay (차트 오버레이)". Do not distribute it under
+   another name or present it as a different product.
+2. Do not remove or hide the author (wonhp1), the source address
+   (https://github.com/wonhp1/chart-overlay) or this license.
+3. If you changed it, say clearly that it is a modified version and not the
+   original.
+
+This condition does not limit the Licensor. For permission to do otherwise,
+ask the Licensor.
+
+[참고용 한국어 설명]
+이 프로그램이나 고친 버전을 다른 사람에게 나눠 줄 때는 이름을 바꾸지 말고,
+제작자와 출처와 이 라이선스를 지우지 말고, 고쳤다면 고친 버전이라고 밝혀야
+합니다. 판매는 Part 1 에 따라 허용되지 않습니다.
+
+
+==============================================================================
+Part 3. MIT License
+==============================================================================
+
+MIT License
+
+Copyright (c) 2026 wonhp1
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

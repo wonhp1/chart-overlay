@@ -1,0 +1,37 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>가상 차트</title>
+<!-- 분석기 시험용 가상 1분봉 차트. 실제 종목이 아니다.
+     ?s=triangle|range|down  모양   ?live=1  마지막 봉이 계속 움직임   ?theme=light  밝은 테마 -->
+<style>html,body{margin:0;height:100%;background:#131722;overflow:hidden}canvas{display:block}</style>
+<canvas id="c"></canvas><script>
+const q=new URLSearchParams(location.search),S=q.get('s')||'triangle',live=q.has('live'),light=q.get('theme')==='light';
+let seed=+(q.get('seed')||7);const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+// 꺾이는 지점(봉 번호, 가격)이 곧 정답이다
+const PIV={
+ triangle:[[0,71000],[12,71900],[20,71150],[34,72400],[44,71450],[56,72400],[66,71800],[78,72400],[86,72080],[95,72330]],
+ range:[[0,50600],[10,51000],[24,50200],[38,51000],[52,50200],[66,51000],[82,50200],[95,50480]],
+ long:[[0,45200],[14,46100],[30,44300],[44,45100],[62,42600],[74,43500],[92,41800],[104,42500],[118,41800],[130,42600],[142,41850],[158,43600],[170,42950],[188,44900],[200,44200],[216,45100],[226,44650],[239,44950]],
+ down:[[0,33800],[10,33950],[24,33200],[34,33600],[50,32700],[60,33120],[76,32150],[86,32560],[95,32250]]}[S];
+const TRUE={triangle:{resistance:72400},range:{resistance:51000,support:50200},long:{support:41800},down:{trend:[[10,33950],[34,33600],[60,33120],[86,32560]]}}[S];
+const N=S==='long'?240:96,c=[];let prev=PIV[0][1];const span=Math.max(...PIV.map(p=>p[1]))-Math.min(...PIV.map(p=>p[1]));
+const at=i=>{for(let k=1;k<PIV.length;k++)if(i<=PIV[k][0]){const[a,p]=PIV[k-1],[b,r]=PIV[k];return p+(r-p)*(i-a)/(b-a)}return PIV.at(-1)[1]};
+const round=v=>Math.round(v/10)*10;
+for(let i=0;i<N;i++){const piv=PIV.find(p=>p[0]===i),k=PIV.indexOf(piv);let cl=round(at(i)+(piv?0:(rnd()-.5)*span*.07)),o=prev,h=Math.max(o,cl)+rnd()*span*.025,l=Math.min(o,cl)-rnd()*span*.025;
+ if(piv&&k>0&&k<PIV.length-1){const top=piv[1]>PIV[k-1][1];if(top){h=piv[1];cl=round(piv[1]-span*.05);o=Math.min(o,h);l=Math.min(o,cl)-span*.01}else{l=piv[1];cl=round(piv[1]+span*.05);o=Math.max(o,l);h=Math.max(o,cl)+span*.01}}
+ const cap=PIV.reduce((m,p)=>Math.max(m,p[1]),0),flo=PIV.reduce((m,p)=>Math.min(m,p[1]),1e9);h=Math.min(h,cap);l=Math.max(l,flo);
+ c.push({o,h:round(h),l:round(l),c:cl,v:20+rnd()*40+(piv?45:0)});prev=cl}
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const T=light?{bg:'#fff',grid:'#eceff2',tx:'#555',up:'#e03131',dn:'#1971c2'}:{bg:'#131722',grid:'#1f2533',tx:'#9aa4b5',up:'#ef5350',dn:'#2f81f7'};
+let G;function draw(){const d=devicePixelRatio,W=innerWidth,H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);
+ g.fillStyle=T.bg;g.fillRect(0,0,W,H);const x0=16,x1=W-86,y0=64,y1=H*.74,v0=H*.79,v1=H-34;
+ const hi=Math.max(...c.map(k=>k.h)),lo=Math.min(...c.map(k=>k.l)),pad=(hi-lo)*.12,Y=p=>y0+(hi+pad-p)/(hi-lo+2*pad)*(y1-y0),step=(x1-x0)/(N+8),X=i=>x0+step*(i+.5);
+ G={X,Y};g.font='600 17px -apple-system,sans-serif';g.fillStyle=light?'#111':'#e6e9ef';g.fillText('가상종목 A · 1분',x0,28);g.font='13px -apple-system,sans-serif';const z=c.at(-1);g.fillStyle=T.tx;g.fillText(`시 ${z.o.toLocaleString()}  고 ${z.h.toLocaleString()}  저 ${z.l.toLocaleString()}  종 ${z.c.toLocaleString()}`,x0,49);
+ const st=span>1000?200:100;for(let p=Math.ceil((lo-pad)/st)*st;p<hi+pad;p+=st){g.strokeStyle=T.grid;g.beginPath();g.moveTo(x0,Y(p));g.lineTo(x1,Y(p));g.stroke();g.fillStyle=T.tx;g.fillText(p.toLocaleString(),x1+10,Y(p)+4)}
+ for(let i=0;i<N;i+=N>100?30:15){g.fillStyle=T.tx;const m=9*60+i;g.fillText(`${String(m/60|0).padStart(2,0)}:${String(m%60).padStart(2,0)}`,X(i)-16,H-12)}
+ const vm=Math.max(...c.map(k=>k.v));c.forEach((k,i)=>{const u=k.c>=k.o;g.fillStyle=g.strokeStyle=u?T.up:T.dn;g.beginPath();g.moveTo(X(i),Y(k.h));g.lineTo(X(i),Y(k.l));g.stroke();const a=Y(Math.max(k.o,k.c)),b=Y(Math.min(k.o,k.c));g.fillRect(X(i)-step*.34,a,step*.68,Math.max(1,b-a));g.globalAlpha=.55;g.fillRect(X(i)-step*.34,v1-(v1-v0)*k.v/vm,step*.68,(v1-v0)*k.v/vm);g.globalAlpha=1});
+ g.fillStyle=z.c>=z.o?T.up:T.dn;g.fillRect(x1+2,Y(z.c)-10,82,20);g.fillStyle='#fff';g.fillText(z.c.toLocaleString(),x1+10,Y(z.c)+5)}
+for(let n=+(q.get('bars')||0);n--;){const o=c.at(-1).c,k=round(o+(rnd()-.5)*span*.05);c.shift();c.push({o,c:k,h:Math.max(o,k)+10,l:Math.min(o,k)-10,v:25})}   // 봉 n개가 더 지난 모습
+draw();onresize=draw;
+if(live){let t=0;setInterval(()=>{const k=c.at(-1);k.c=round(k.c+(Math.random()-.5)*span*.03);k.h=Math.max(k.h,k.c);k.l=Math.min(k.l,k.c);k.v+=Math.random()*2;if(++t%40===0){c.shift();c.push({o:k.c,h:k.c,l:k.c,c:k.c,v:8})}draw()},250)}
+const pre=document.createElement('script');pre.type='application/json';pre.id='truth';const r=Math.round;
+pre.textContent=JSON.stringify({s:S,w:innerWidth,h:innerHeight,resistanceY:TRUE.resistance&&r(G.Y(TRUE.resistance)),supportY:TRUE.support&&r(G.Y(TRUE.support)),pivots:PIV.slice(1,-1).map(p=>[r(G.X(p[0])),r(G.Y(p[1]))]),axis:[0,10000].map(v=>[G.Y(v),v]),now:c.at(-1).c,last:[r(G.X(N-1)),r(G.Y(c.at(-1).c))]});document.body.append(pre);
+</script></html>
