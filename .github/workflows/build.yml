@@ -22,7 +22,11 @@ jobs:
           "조작 창 그리기 끝: $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { throw "조작 창을 그리지 못했습니다: $($p.ExitCode)" }
           $p = Start-Process $exe -PassThru
-          Start-Sleep 6
+          # 처음 켠 PC 이므로 공식 Claude Code 를 알아서 설치해야 한다
+          $cli = "$env:USERPROFILE\.local\bin\claude.exe"
+          for ($i = 0; $i -lt 90 -and -not (Test-Path $cli); $i++) { Start-Sleep 1 }
+          "자동 설치: $(Test-Path $cli) ($i 초)"
+          Start-Sleep 12
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $m = New-Object System.Drawing.Bitmap $b.Width, $b.Height
@@ -31,6 +35,7 @@ jobs:
           $crash = "$env:APPDATA\ChartOverlay\crash.txt"
           if (Test-Path $crash) { Get-Content $crash; throw '앱이 꺼졌습니다' }
           if ($p.HasExited) { throw "앱이 바로 끝났습니다: $($p.ExitCode)" }
+          if (-not (Test-Path $cli)) { throw '자동 설치가 되지 않았습니다' }
           taskkill /T /F /PID $p.Id
           exit 0
       - uses: actions/upload-artifact@v7

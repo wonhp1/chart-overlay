@@ -73,6 +73,8 @@ pub mod process {
         // OpenAI 가 안내하는 공식 설치 명령에 들어 있는 값이다. 이 설치 프로그램에만 쓰이고 PC 설정은 바꾸지 않는다.
         if ai == Ai::Gpt { c.args(["-ExecutionPolicy", "ByPass"]); }
         c.args(["-Command", &format!("[Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $ErrorActionPreference = 'Stop'; irm {url} | iex")]).env("CODEX_NON_INTERACTIVE", "1");
+        // PowerShell 7 에서 이 앱을 켜면 그쪽 모듈 폴더를 물려받아 설치 프로그램이 쓰는 기본 명령을 찾지 못한다
+        c.env_remove("PSModulePath");
         if arm() { c.env("PROCESSOR_ARCHITECTURE", "ARM64"); }
         c
     }
