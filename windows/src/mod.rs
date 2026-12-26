@@ -85,5 +85,8 @@ pub mod process {
     pub fn tls() -> ureq::tls::TlsConfig { ureq::tls::TlsConfig::builder().provider(ureq::tls::TlsProvider::NativeTls).root_certs(ureq::tls::RootCerts::PlatformVerifier).build() }
 }
 
+/// 할 일을 다 마친 뒤 프로그램을 끝낸다. 그냥 끝내면 Direct2D 가 먼저 내려간 뒤 그 물건을 치우려다 오류로 끝난다.
+pub fn leave() { use windows::Win32::System::Threading::{GetCurrentProcess, TerminateProcess}; unsafe { let _ = TerminateProcess(GetCurrentProcess(), 0); } }
+
 /// 개발용: 이미 떠 있는 창 위에 그림만 붙여 본다
 pub fn test_app(f: impl FnOnce()) { ui::test_loop(f) }

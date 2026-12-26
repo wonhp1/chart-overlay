@@ -109,6 +109,7 @@ fn main() {
         (Some(a), ..) if a.starts_with("--") => { eprintln!("모르는 명령이거나 인수가 모자랍니다: {a}"); std::process::exit(2) }
         _ => platform::ui::run(),
     }
+    #[cfg(windows)] platform::leave();
 }
 
 /// 받아 둔 명령을 다 그린 마지막 장면

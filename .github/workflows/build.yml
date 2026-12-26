@@ -19,6 +19,7 @@ jobs:
           $exe = 'build\windows\ChartOverlay\ChartOverlay.exe'
           New-Item shots -ItemType Directory | Out-Null
           $p = Start-Process $exe -ArgumentList '--panel', 'shots' -PassThru -Wait
+          "조작 창 그리기 끝: $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { throw "조작 창을 그리지 못했습니다: $($p.ExitCode)" }
           $p = Start-Process $exe -PassThru
           Start-Sleep 6
